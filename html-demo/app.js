@@ -5333,7 +5333,7 @@ try {
   bindShiftControls();
   bootApp();
 } catch (err) {
-  console.error('Project Rover boot failed', err);
+  console.error('RoadGems boot failed', err);
   App.showLoginScreen();
   try {
     App.initLoginForm();
