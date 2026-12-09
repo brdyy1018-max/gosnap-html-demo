@@ -5798,12 +5798,6 @@ body {
   border: 1px solid #eef2f6;
 }
 
-.task-audit-mileage--detail {
-  margin: 0;
-  padding: 12px;
-  background: #f8fafc;
-}
-
 .task-audit-mileage-top {
   display: flex;
   align-items: baseline;
@@ -6210,40 +6204,57 @@ body {
 }
 
 #screen-task-detail {
-  background: #f3f4f6;
+  background: #eef0f3;
 }
 
 #screen-task-detail .scroll {
-  background: #f3f4f6;
+  background: #eef0f3;
+}
+
+.tasks-header--ticket {
+  border-bottom: 1px solid var(--border);
+}
+
+.tasks-header-spacer {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
 }
 
 .audit-detail-page {
-  padding: 12px 16px 28px;
+  padding: 14px 16px 32px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .audit-detail-card {
   background: #fff;
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  border-radius: 14px;
+  padding: 18px 16px 16px;
+  border: 1px solid #e8eaee;
+  box-shadow: none;
+}
+
+.audit-detail-card--progress .audit-progress-label {
+  margin-bottom: 18px;
+  color: #9ca3af;
+  letter-spacing: 0.08em;
 }
 
 .audit-detail-divider {
   height: 1px;
-  background: #e5e7eb;
-  margin: 16px 0 14px;
+  background: #eceef2;
+  margin: 18px 0 16px;
 }
 
 .audit-detail-kicker {
   display: block;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
-  margin-bottom: 8px;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+  margin-bottom: 10px;
 }
 
 .audit-detail-ticket-row {
@@ -6254,18 +6265,18 @@ body {
 }
 
 .audit-detail-ticket-id {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.01em;
+  color: #111827;
+  letter-spacing: -0.02em;
 }
 
 .audit-detail-copy {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border: none;
-  border-radius: 10px;
-  background: #eef4ff;
+  border-radius: 8px;
+  background: transparent;
   color: #1a66ff;
   display: grid;
   place-items: center;
@@ -6273,37 +6284,64 @@ body {
   flex-shrink: 0;
 }
 
+.audit-detail-copy:active {
+  background: rgba(26, 102, 255, 0.08);
+}
+
 .audit-steps--detail {
   align-items: flex-start;
+  gap: 0;
+  padding: 0 2px;
 }
 
 .audit-steps--detail .audit-step {
   min-width: 0;
+  flex: 1;
+  gap: 6px;
+}
+
+.audit-steps--detail .audit-step-dot {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
 }
 
 .audit-step-label {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   text-align: center;
   line-height: 1.25;
+  color: #6b7280;
+}
+
+.audit-step--done .audit-step-label {
+  color: #111827;
+}
+
+.audit-step--current .audit-step-label {
+  color: #1a66ff;
 }
 
 .audit-step-time {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 500;
-  color: #94a3b8;
+  color: #9ca3af;
   text-align: center;
-  line-height: 1.3;
-  max-width: 92px;
+  line-height: 1.35;
+  max-width: 100px;
+  padding: 0 2px;
 }
 
 .audit-step-time--empty {
-  min-height: 13px;
+  min-height: 12px;
 }
 
 .audit-steps--detail .audit-step-line {
-  margin-top: 14px;
+  flex: 0 1 28px;
+  min-width: 12px;
+  margin-top: 12px;
   align-self: flex-start;
+  background: #e5e7eb;
 }
 
 .audit-step-line--done {
@@ -6312,64 +6350,87 @@ body {
 
 .audit-detail-card--verdict {
   text-align: center;
-  padding: 18px 16px 20px;
+  padding: 22px 18px 20px;
 }
 
 .audit-verdict-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 120px;
-  padding: 8px 20px;
+  min-width: 132px;
+  padding: 9px 24px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
 }
 
 .audit-verdict-badge--approved {
-  background: #dcfce7;
+  background: #e8f6ec;
   color: #15803d;
 }
 
 .audit-verdict-badge--rejected {
-  background: #fee2e2;
+  background: #fef0f0;
   color: #dc2626;
 }
 
 .audit-verdict-badge--reviewing {
-  background: #fef3c7;
+  background: #fff7e8;
   color: #b45309;
 }
 
 .audit-verdict-message {
-  margin: 14px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #64748b;
+  margin: 16px auto 0;
+  max-width: 280px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.audit-detail-card--task {
+  padding-bottom: 18px;
 }
 
 .audit-detail-task-title {
-  margin: 0 0 10px;
-  font-size: 18px;
+  margin: 0 0 12px;
+  font-size: 17px;
   font-weight: 700;
-  color: #0f172a;
-  line-height: 1.3;
+  color: #111827;
+  line-height: 1.35;
 }
 
 .audit-detail-address {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 0 0 16px;
+  margin: 0;
   font-size: 13px;
-  line-height: 1.45;
-  color: #64748b;
+  line-height: 1.5;
+  color: #6b7280;
 }
 
 .audit-detail-address svg {
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 3px;
+}
+
+.audit-detail-mileage-wrap {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eceef2;
+}
+
+.audit-detail-mileage-wrap .audit-detail-kicker {
+  margin-bottom: 12px;
+}
+
+.task-audit-mileage--detail {
+  margin: 0;
+  padding: 14px 12px 12px;
+  background: #f6f7f9;
+  border: 1px solid #eceef2;
+  border-radius: 12px;
 }
 
 

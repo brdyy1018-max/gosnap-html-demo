@@ -1729,7 +1729,7 @@ function isRecordAuditSettled(r) {
 
 function getAuditVerdictMessage(r) {
   const audit = getRecordAuditStatus(r);
-  if (audit === 'approved') return 'Route capture and mileage meet settlement requirements.';
+  if (audit === 'approved') return 'Route capture and mileage meet audit requirements.';
   if (audit === 'rejected') return 'Captured mileage did not meet settlement requirements.';
   return 'Your submission is under review.';
 }
@@ -1769,7 +1769,7 @@ function renderTaskMileageAuditBlock(r, layout = 'card') {
   return (
     `<div class="${mileageClass}"${stopClick}>` +
     `<div class="task-audit-mileage-top">` +
-    `<span class="task-audit-mileage-top-label">Settlement</span>` +
+    `<span class="task-audit-mileage-top-label">Mileage</span>` +
     `<span class="task-audit-mileage-top-pct">${completePct}%</span>` +
     `</div>` +
     `<div class="task-audit-mileage-track" role="img" aria-label="Settlement ${completePct} percent. Task ${fmt(planned)} km, collected ${fmt(captured)} km, settled ${fmt(settled)} km">` +
@@ -1840,8 +1840,10 @@ function renderAuditDetailHtml(r) {
     `<p class="audit-detail-address">` +
     `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7Z" fill="#1a66ff"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg>` +
     `<span>${r.address || r.sector || '—'}</span></p>` +
+    `<div class="audit-detail-mileage-wrap">` +
+    `<span class="audit-detail-kicker">ROUTE MILEAGE</span>` +
     renderTaskMileageAuditBlock(r, 'detail') +
-    `</section></div>`
+    `</div></section></div>`
   );
 }
 
@@ -2039,11 +2041,7 @@ function getAuditSteps(record) {
       label: 'Reviewing',
       state: audit === 'reviewing' ? 'current' : audit ? 'done' : 'todo',
     },
-    {
-      id: 'completed',
-      label: 'Completed',
-      state: audit === 'approved' || audit === 'rejected' ? 'done' : 'todo',
-    },
+    { id: 'completed', label: 'Completed', state: 'todo' },
   ];
 }
 
@@ -5456,14 +5454,11 @@ const App = {
       return;
     }
 
-    const headerTitle = document.querySelector('#screen-task-detail .tasks-header h2');
     if (isRecordAuditSettled(r)) {
-      if (headerTitle) headerTitle.textContent = 'Ticket Details';
       el.innerHTML = renderAuditDetailHtml(r);
       return;
     }
 
-    if (headerTitle) headerTitle.textContent = 'Task Details';
     el.innerHTML = '<div class="task-empty">No audit details for this task yet.</div>';
   },
 

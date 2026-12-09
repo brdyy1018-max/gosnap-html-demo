@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="icon" href="assets/favicon.png" />
-    <link rel="stylesheet" href="styles.css?v=20261209f" />
+    <link rel="stylesheet" href="styles.css?v=20261209h" />
   </head>
   <body>
     <div class="phone" id="app">
@@ -534,10 +534,10 @@
 
       <!-- TASK DETAIL -->
       <div class="screen" id="screen-task-detail">
-        <div class="tasks-header">
+        <div class="tasks-header tasks-header--ticket">
           <button type="button" class="icon-btn" onclick="App.go('tasks')" aria-label="Back">←</button>
-          <h2>Task Details</h2>
-          <button type="button" class="icon-btn" onclick="App.renderTaskDetail()" aria-label="Refresh">↻</button>
+          <h2>Ticket Details</h2>
+          <span class="tasks-header-spacer" aria-hidden="true"></span>
         </div>
         <div class="scroll" id="task-detail-body"></div>
       </div>
@@ -1034,7 +1034,7 @@
     ></script>
     <script src="vendor/leaflet-rotate.js?v=20261009a"></script>
     <script src="nav.js?v=20261118g"></script>
-    <script src="app.js?v=20261209g"></script>
+    <script src="app.js?v=20261209h"></script>
     <script>
       (function () {
         var FALLBACK_MS = 2500;
