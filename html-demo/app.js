@@ -1782,8 +1782,7 @@ function renderTaskMileageAuditBlock(r, layout = 'card') {
     `<span class="task-audit-mileage-layer task-audit-mileage-layer--settled" style="width:${settledPct}%"></span>` +
     `<span class="task-audit-mileage-passline" style="left:${AUDIT_PASS_PCT}%"></span>` +
     `</div>` +
-    `<p class="task-audit-mileage-ratio">${fmt(settled)} of ${fmt(planned)} km task mileage</p>` +
-    `<div class="task-audit-mileage-pass-legend"><span class="task-audit-pass-mark"></span>Pass threshold ${AUDIT_PASS_PCT}% <span class="task-audit-pass-sub">(settled ÷ task)</span></div>` +
+    `<p class="task-audit-mileage-ratio">${fmt(settled)} / ${fmt(planned)} km<span class="task-audit-pass-inline">Pass ${AUDIT_PASS_PCT}%</span></p>` +
     `<div class="task-audit-mileage-cols" aria-hidden="true">` +
     `<div class="task-audit-mileage-col"><span class="task-audit-swatch task-audit-swatch--planned"></span><span class="task-audit-col-label">Task</span><span class="task-audit-col-val">${fmt(planned)}</span></div>` +
     `<div class="task-audit-mileage-col"><span class="task-audit-swatch task-audit-swatch--captured"></span><span class="task-audit-col-label">Collected</span><span class="task-audit-col-val">${fmt(captured)}</span></div>` +
