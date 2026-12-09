@@ -5765,6 +5765,178 @@ body {
   color: #dc2626;
 }
 
+.task-submit-status--reviewing {
+  background: rgba(254, 243, 199, 0.94);
+  color: #b45309;
+  animation: task-audit-reviewing-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes task-audit-reviewing-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+.task-submit-card-wrap {
+  margin-bottom: 18px;
+}
+
+.task-submit-card-wrap .task-submit-card {
+  margin-bottom: 0;
+}
+
+.task-audit-mileage {
+  margin: 8px 0 0;
+  padding: 10px 10px 8px;
+  padding-left: 104px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #eef2f6;
+}
+
+.task-audit-mileage--detail {
+  margin: 0;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.task-audit-mileage-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.task-audit-mileage-top-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.task-audit-mileage-top-pct {
+  font-size: 18px;
+  font-weight: 800;
+  color: #15803d;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.task-audit-mileage-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+.task-audit-mileage-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+
+.task-audit-mileage-layer--planned {
+  right: 0;
+  width: auto;
+  background: #e2e8f0;
+}
+
+.task-audit-mileage-layer--captured {
+  background: rgba(59, 130, 246, 0.55);
+  z-index: 1;
+}
+
+.task-audit-mileage-layer--settled {
+  background: rgba(34, 197, 94, 0.85);
+  z-index: 2;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.task-audit-mileage-ratio {
+  margin: 6px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.task-audit-mileage-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #e8edf2;
+}
+
+.task-audit-mileage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.task-audit-swatch {
+  width: 100%;
+  max-width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  margin-bottom: 2px;
+}
+
+.task-audit-swatch--planned {
+  background: #cbd5e1;
+}
+
+.task-audit-swatch--captured {
+  background: #60a5fa;
+}
+
+.task-audit-swatch--settled {
+  background: #22c55e;
+}
+
+.task-audit-col-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  line-height: 1.2;
+}
+
+.task-audit-col-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.2;
+}
+
+.task-audit-col-val::after {
+  content: ' km';
+  font-size: 9px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.modal-status-presets {
+  padding: 4px 16px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 .task-upload-status {
   display: inline-flex;
   align-items: center;
@@ -6036,6 +6208,170 @@ body {
   color: #6b7280;
   font-size: 14px;
 }
+
+#screen-task-detail {
+  background: #f3f4f6;
+}
+
+#screen-task-detail .scroll {
+  background: #f3f4f6;
+}
+
+.audit-detail-page {
+  padding: 12px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.audit-detail-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.audit-detail-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 16px 0 14px;
+}
+
+.audit-detail-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.audit-detail-ticket-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.audit-detail-ticket-id {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.audit-detail-copy {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #1a66ff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.audit-steps--detail {
+  align-items: flex-start;
+}
+
+.audit-steps--detail .audit-step {
+  min-width: 0;
+}
+
+.audit-step-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.audit-step-time {
+  font-size: 10px;
+  font-weight: 500;
+  color: #94a3b8;
+  text-align: center;
+  line-height: 1.3;
+  max-width: 92px;
+}
+
+.audit-step-time--empty {
+  min-height: 13px;
+}
+
+.audit-steps--detail .audit-step-line {
+  margin-top: 14px;
+  align-self: flex-start;
+}
+
+.audit-step-line--done {
+  background: #1a66ff;
+}
+
+.audit-detail-card--verdict {
+  text-align: center;
+  padding: 18px 16px 20px;
+}
+
+.audit-verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.audit-verdict-badge--approved {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.audit-verdict-badge--rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.audit-verdict-badge--reviewing {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.audit-verdict-message {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.audit-detail-task-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.audit-detail-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.audit-detail-address svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 
 .audit-progress {
   padding: 16px;
@@ -7610,7 +7946,7 @@ body {
 }
 
 .phone.has-bottom-nav #screen-tasks .scroll {
-  padding-bottom: calc(88px + var(--bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(16px + var(--bottom-nav-h, 64px) + env(safe-area-inset-bottom, 0px));
 }
 
 .phone.has-bottom-nav .toast:not(.toast--success) {

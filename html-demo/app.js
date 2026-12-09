@@ -395,6 +395,9 @@ const state = {
   taskDatePreset: 'all',
   taskDateLabel: 'Date',
   taskDateSelected: null,
+  taskAuditPreset: 'all',
+  taskAuditLabel: 'Status',
+  auditDemoTimers: {},
   selectedRecordId: null,
   selectedTaskId: null,
   claimDeckKeptIds: [],
@@ -537,10 +540,14 @@ const state = {
       size: '20.1M',
       distance_km: 6.2,
       status: 'approved',
+      audit_status: 'approved',
       audit_stage: 'completed',
       thumb: 'pool',
       upload_status: 'uploaded',
       upload_progress: 100,
+      mileage_planned_km: 6.2,
+      mileage_captured_km: 5.9,
+      mileage_settled_km: 5.6,
     },
     {
       task_id: 'street_3827948374',
@@ -577,10 +584,38 @@ const state = {
       size: '17.0M',
       distance_km: 4.6,
       status: 'rejected',
+      audit_status: 'rejected',
       audit_stage: 'completed',
       thumb: 'street',
       upload_status: 'uploaded',
       upload_progress: 100,
+      mileage_planned_km: 5.0,
+      mileage_captured_km: 4.2,
+      mileage_settled_km: 2.8,
+    },
+    {
+      task_id: 'street_8812374501',
+      title: 'Street 8812374501',
+      mapping_title: 'Street 8812374501',
+      ticket_id: '490518772-461',
+      address: '4100 Sunset Blvd, Los Angeles, CA 90029, United States',
+      shot_at: (() => {
+        const d = new Date();
+        d.setHours(12, 20, 0, 0);
+        return d.toISOString();
+      })(),
+      duration: '14m05s',
+      size: '24.0M',
+      distance_km: 5.4,
+      status: 'reviewing',
+      audit_status: 'reviewing',
+      audit_stage: 'reviewing',
+      thumb: 'palm',
+      upload_status: 'uploaded',
+      upload_progress: 100,
+      mileage_planned_km: 5.4,
+      mileage_captured_km: 4.9,
+      mileage_settled_km: 4.4,
     },
     {
       task_id: 'street_5748392011',
@@ -1600,6 +1635,14 @@ function getRecordStatusTone(status) {
   return ['#fef3c7', '#a16207'];
 }
 
+const AUDIT_DEMO_MS = 5000;
+
+const AUDIT_STATUS_LABELS = {
+  reviewing: 'Reviewing',
+  approved: 'Approved',
+  rejected: 'Rejected',
+};
+
 function getRecordUploadStatus(r) {
   const s = r.upload_status;
   if (s === 'pending' || s === 'uploading' || s === 'paused' || s === 'failed' || s === 'uploaded') {
@@ -1608,9 +1651,214 @@ function getRecordUploadStatus(r) {
   return 'uploaded';
 }
 
+function ensureRecordMileage(r) {
+  const planned = Number(r.mileage_planned_km ?? r.distance_km ?? 5);
+  const captured = Number(r.mileage_captured_km ?? planned * 0.92);
+  const settled = Number(r.mileage_settled_km ?? captured * 0.88);
+  r.mileage_planned_km = Math.max(0.1, planned);
+  r.mileage_captured_km = Math.min(r.mileage_planned_km, Math.max(0, captured));
+  r.mileage_settled_km = Math.min(r.mileage_captured_km, Math.max(0, settled));
+  return r;
+}
+
+function getRecordAuditStatus(r) {
+  if (getRecordUploadStatus(r) !== 'uploaded') return null;
+  if (r.audit_status === 'reviewing' || r.audit_status === 'approved' || r.audit_status === 'rejected') {
+    return r.audit_status;
+  }
+  if (r.status === 'approved') return 'approved';
+  if (r.status === 'rejected') return 'rejected';
+  if (r.status === 'reviewing' || r.audit_stage === 'reviewing') return 'reviewing';
+  return 'reviewing';
+}
+
+function enterUploadedAuditFlow(record) {
+  if (!record || getRecordUploadStatus(record) !== 'uploaded') return;
+  ensureRecordMileage(record);
+  record.audit_status = 'reviewing';
+  record.audit_stage = 'reviewing';
+  record.status = 'reviewing';
+  startAuditDemoForRecord(record);
+}
+
+function resolveAuditDemoOutcome(record) {
+  ensureRecordMileage(record);
+  const ratio = record.mileage_settled_km / record.mileage_planned_km;
+  return ratio >= 0.72 ? 'approved' : 'rejected';
+}
+
+function startAuditDemoForRecord(record) {
+  if (!record?.task_id || getRecordAuditStatus(record) !== 'reviewing') return;
+  const key = record.task_id + (record.shot_at || '');
+  if (state.auditDemoTimers[key]) clearTimeout(state.auditDemoTimers[key]);
+  state.auditDemoTimers[key] = setTimeout(() => {
+    const rec = state.records.find(
+      (x) => x.task_id === record.task_id && (!record.shot_at || x.shot_at === record.shot_at)
+    );
+    if (!rec || getRecordAuditStatus(rec) !== 'reviewing') return;
+    const outcome = resolveAuditDemoOutcome(rec);
+    rec.audit_status = outcome;
+    rec.status = outcome;
+    rec.audit_stage = 'completed';
+    delete state.auditDemoTimers[key];
+    if (state.screen === 'tasks') App.renderTaskList();
+    toast(outcome === 'approved' ? 'Audit complete — Approved' : 'Audit complete — Rejected');
+  }, AUDIT_DEMO_MS);
+}
+
+function scheduleAllAuditDemos() {
+  state.records.forEach((r) => {
+    if (getRecordUploadStatus(r) === 'uploaded' && getRecordAuditStatus(r) === 'reviewing') {
+      startAuditDemoForRecord(r);
+    }
+  });
+}
+
+function renderTaskThumbAuditBadge(r) {
+  const audit = getRecordAuditStatus(r);
+  const label = AUDIT_STATUS_LABELS[audit] || 'Reviewing';
+  const tone =
+    audit === 'approved' ? 'approved' : audit === 'rejected' ? 'rejected' : 'reviewing';
+  return `<span class="task-submit-status task-submit-status--${tone}">${label}</span>`;
+}
+
+function isRecordAuditSettled(r) {
+  const audit = getRecordAuditStatus(r);
+  return audit === 'approved' || audit === 'rejected';
+}
+
+function getAuditVerdictMessage(r) {
+  const audit = getRecordAuditStatus(r);
+  if (audit === 'approved') return 'Route capture and mileage meet settlement requirements.';
+  if (audit === 'rejected') return 'Captured mileage did not meet settlement requirements.';
+  return 'Your submission is under review.';
+}
+
+function formatAuditStepTime(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function getAuditTimeline(r) {
+  const base = new Date(r.shot_at || Date.now());
+  return {
+    submitted: r.shot_at || base.toISOString(),
+    reviewing: new Date(base.getTime() + 40 * 60 * 1000).toISOString(),
+    completed: new Date(base.getTime() + 2 * 60 * 60 * 1000).toISOString(),
+  };
+}
+
+function renderTaskMileageAuditBlock(r, layout = 'card') {
+  if (getRecordUploadStatus(r) !== 'uploaded') return '';
+  ensureRecordMileage(r);
+  const planned = r.mileage_planned_km;
+  const captured = r.mileage_captured_km;
+  const settled = r.mileage_settled_km;
+  const capturedPct = Math.min(100, Math.round((captured / planned) * 100));
+  const settledPct = Math.min(100, Math.round((settled / planned) * 100));
+  const completePct = Math.min(100, Math.round((settled / planned) * 100));
+  const fmt = (n) => (Number(n) % 1 === 0 ? String(n) : Number(n).toFixed(1));
+  const mileageClass = layout === 'detail' ? 'task-audit-mileage task-audit-mileage--detail' : 'task-audit-mileage';
+  const stopClick = layout === 'card' ? ' onclick="event.stopPropagation()"' : '';
+  return (
+    `<div class="${mileageClass}"${stopClick}>` +
+    `<div class="task-audit-mileage-top">` +
+    `<span class="task-audit-mileage-top-label">Settlement</span>` +
+    `<span class="task-audit-mileage-top-pct">${completePct}%</span>` +
+    `</div>` +
+    `<div class="task-audit-mileage-track" role="img" aria-label="Settlement ${completePct} percent. Task ${fmt(planned)} km, collected ${fmt(captured)} km, settled ${fmt(settled)} km">` +
+    `<span class="task-audit-mileage-layer task-audit-mileage-layer--planned"></span>` +
+    `<span class="task-audit-mileage-layer task-audit-mileage-layer--captured" style="width:${capturedPct}%"></span>` +
+    `<span class="task-audit-mileage-layer task-audit-mileage-layer--settled" style="width:${settledPct}%"></span>` +
+    `</div>` +
+    `<p class="task-audit-mileage-ratio">${fmt(settled)} of ${fmt(planned)} km task mileage</p>` +
+    `<div class="task-audit-mileage-cols" aria-hidden="true">` +
+    `<div class="task-audit-mileage-col"><span class="task-audit-swatch task-audit-swatch--planned"></span><span class="task-audit-col-label">Task</span><span class="task-audit-col-val">${fmt(planned)}</span></div>` +
+    `<div class="task-audit-mileage-col"><span class="task-audit-swatch task-audit-swatch--captured"></span><span class="task-audit-col-label">Collected</span><span class="task-audit-col-val">${fmt(captured)}</span></div>` +
+    `<div class="task-audit-mileage-col"><span class="task-audit-swatch task-audit-swatch--settled"></span><span class="task-audit-col-label">Settled</span><span class="task-audit-col-val">${fmt(settled)}</span></div>` +
+    `</div></div>`
+  );
+}
+
+function renderAuditDetailHtml(r) {
+  const steps = getAuditSteps(r);
+  const audit = getRecordAuditStatus(r);
+  const times = getAuditTimeline(r);
+  const ticketId = r.ticket_id || r.task_id;
+  const title = r.title || r.mapping_title || r.task_id;
+  const verdictLabel = (AUDIT_STATUS_LABELS[audit] || 'Reviewing').toUpperCase();
+  const verdictTone = audit === 'approved' ? 'approved' : audit === 'rejected' ? 'rejected' : 'reviewing';
+
+  const timeForStep = (id) => {
+    if (id === 'submitted') return times.submitted;
+    if (id === 'reviewing') return times.reviewing;
+    if (id === 'completed') return audit === 'reviewing' ? '' : times.completed;
+    return '';
+  };
+
+  const stepper = steps
+    .map((step, index) => {
+      const when = formatAuditStepTime(timeForStep(step.id));
+      const block =
+        `<div class="audit-step audit-step--${step.state}">` +
+        `<div class="audit-step-dot">${step.state === 'done' ? '✓' : step.state === 'current' ? '●' : ''}</div>` +
+        `<span class="audit-step-label">${step.label}</span>` +
+        (when ? `<span class="audit-step-time">${when}</span>` : `<span class="audit-step-time audit-step-time--empty"></span>`) +
+        `</div>`;
+      if (index < steps.length - 1) {
+        const lineDone = step.state === 'done' ? ' audit-step-line--done' : '';
+        return block + `<div class="audit-step-line${lineDone}"></div>`;
+      }
+      return block;
+    })
+    .join('');
+
+  return (
+    `<div class="audit-detail-page">` +
+    `<section class="audit-detail-card audit-detail-card--progress">` +
+    `<div class="audit-progress-label">AUDIT PROGRESS</div>` +
+    `<div class="audit-steps audit-steps--detail">${stepper}</div>` +
+    `<div class="audit-detail-divider"></div>` +
+    `<span class="audit-detail-kicker">TICKET ID</span>` +
+    `<div class="audit-detail-ticket-row">` +
+    `<strong class="audit-detail-ticket-id">${ticketId}</strong>` +
+    `<button type="button" class="audit-detail-copy" onclick="App.copyTicketId('${ticketId}')" aria-label="Copy ID">` +
+    `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="14" rx="2"/><path d="M6 16H5a2 2 0 01-2-2V5a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>` +
+    `</button></div></section>` +
+    `<section class="audit-detail-card audit-detail-card--verdict">` +
+    `<span class="audit-verdict-badge audit-verdict-badge--${verdictTone}">${verdictLabel}</span>` +
+    `<p class="audit-verdict-message">${getAuditVerdictMessage(r)}</p></section>` +
+    `<section class="audit-detail-card audit-detail-card--task">` +
+    `<span class="audit-detail-kicker">TASK INFO</span>` +
+    `<h3 class="audit-detail-task-title">${title}</h3>` +
+    `<p class="audit-detail-address">` +
+    `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7Z" fill="#1a66ff"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg>` +
+    `<span>${r.address || r.sector || '—'}</span></p>` +
+    renderTaskMileageAuditBlock(r, 'detail') +
+    `</section></div>`
+  );
+}
+
 function isRecordUploadIncomplete(r) {
   const s = getRecordUploadStatus(r);
   return s === 'pending' || s === 'uploading' || s === 'paused' || s === 'failed';
+}
+
+function recordMatchesTaskStatusFilter(r, preset) {
+  if (!preset || preset === 'all') return true;
+  const upload = getRecordUploadStatus(r);
+  if (preset === 'uploading') return isRecordUploadIncomplete(r);
+  if (preset === 'uploaded') return upload === 'uploaded';
+  if (preset === 'reviewing' || preset === 'approved' || preset === 'rejected') {
+    return upload === 'uploaded' && getRecordAuditStatus(r) === preset;
+  }
+  return true;
 }
 
 function getUploadProgress(r) {
@@ -1766,19 +2014,36 @@ function filterRecordsForTasksPage() {
     start.setHours(0, 0, 0, 0);
     rows = rows.filter((r) => new Date(r.shot_at) >= start);
   }
+  if (state.taskAuditPreset && state.taskAuditPreset !== 'all') {
+    rows = rows.filter((r) => recordMatchesTaskStatusFilter(r, state.taskAuditPreset));
+  } else {
+    rows = rows.filter((r) => !isRecordUploadIncomplete(r));
+  }
   return rows;
 }
 
 function getAuditSteps(record) {
-  const stage = record.audit_stage || 'submitted';
+  const audit = getRecordAuditStatus(record);
+  const uploaded = getRecordUploadStatus(record) === 'uploaded';
+  if (!uploaded) {
+    return [
+      { id: 'submitted', label: 'Submitted', state: 'current' },
+      { id: 'reviewing', label: 'Reviewing', state: 'todo' },
+      { id: 'completed', label: 'Completed', state: 'todo' },
+    ];
+  }
   return [
     { id: 'submitted', label: 'Submitted', state: 'done' },
     {
       id: 'reviewing',
       label: 'Reviewing',
-      state: stage === 'reviewing' ? 'current' : stage === 'completed' ? 'done' : 'todo',
+      state: audit === 'reviewing' ? 'current' : audit ? 'done' : 'todo',
     },
-    { id: 'completed', label: 'Completed', state: stage === 'completed' ? 'done' : 'todo' },
+    {
+      id: 'completed',
+      label: 'Completed',
+      state: audit === 'approved' || audit === 'rejected' ? 'done' : 'todo',
+    },
   ];
 }
 
@@ -1887,7 +2152,10 @@ const App = {
         updateMapStatsWidgets();
       }, 100);
     }
-    if (screen === 'tasks') App.renderTaskList();
+    if (screen === 'tasks') {
+      App.renderTaskList();
+      scheduleAllAuditDemos();
+    }
     if (screen === 'daily-summary') App.renderDailySummary();
     updateBottomNav();
   },
@@ -2899,10 +3167,10 @@ const App = {
         line = L.polyline(latlngs, {
           color: '#c5ccd4',
           weight: 6,
-          opacity: 0.9,
+        opacity: 0.9,
           lineCap: 'round',
           lineJoin: 'round',
-        }).addTo(state.map);
+      }).addTo(state.map);
         state.routeSplitLines = [null, line];
         const transit = normPts(state.transitPts);
         if (transit.length > 1) {
@@ -3032,7 +3300,7 @@ const App = {
     const unclaimed = isUnclaimedTask(task);
     if (state.mapMode === 'next') {
       if (!isClaimedTask(task)) return;
-      state.selectedTaskId = taskId;
+    state.selectedTaskId = taskId;
       App.markNextDeckCard(taskId);
       App.renderMapTasks();
       App.updateMapChrome();
@@ -3117,7 +3385,7 @@ const App = {
       actions = `<button type="button" class="btn btn-submitted task-sheet-accept ${cls}" disabled>${REVIEW_STATUS_LABELS[status] || REVIEW_STATUS_LABELS.awaiting}</button>`;
     } else if (isClaimedTask(t)) {
       actions = renderStartActions(t);
-    } else {
+      } else {
       actions = `<button type="button" class="btn btn-primary task-sheet-accept" onclick="App.acceptTask('${t.task_id}')">Accept</button>`;
     }
 
@@ -3127,9 +3395,9 @@ const App = {
           <div class="task-sheet-head-copy">
             <h2 class="task-sheet-title">${title}</h2>
             <p class="task-sheet-meta">${formatTaskSheetMeta(t)}</p>
-          </div>
+      </div>
           ${renderTaskCardCloseBtn('App.closeTaskSheet()')}
-        </div>
+      </div>
         ${tags}
         ${links}
         <div class="${actionClass}">${actions}</div>
@@ -3157,17 +3425,17 @@ const App = {
   acceptTask(id) {
     const t = state.mapTasks.find((x) => x.task_id === id);
     if (!t || !isUnclaimedTask(t)) return;
-    t.display_state = 'claimed';
-    t.claimed_by_me = true;
+      t.display_state = 'claimed';
+      t.claimed_by_me = true;
     if (!state.claimDeckKeptIds.includes(id)) state.claimDeckKeptIds.push(id);
     state.selectedTaskId = id;
     if (state.collectMode === 'manual' && !collectModeLocked() && state.mapMode !== 'enroute') {
       state.mapMode = 'next';
     }
-    App.renderMapTasks();
-    App.renderTaskSheet();
+      App.renderMapTasks();
+      App.renderTaskSheet();
     App.updateMapChrome();
-    toast('Task accepted');
+      toast('Task accepted');
   },
 
   beginAcceptedTask(id) {
@@ -3267,7 +3535,7 @@ const App = {
         App.openPrecondition();
         return;
       }
-      document.getElementById('modal-safety').classList.add('show');
+    document.getElementById('modal-safety').classList.add('show');
       return;
     }
     App.tryBeginCapture();
@@ -3395,7 +3663,7 @@ const App = {
       state.navResumeM = Number(session.navDistanceM) || 0;
     } else {
       state.recordingPaused = false;
-      state.recSeconds = 0;
+    state.recSeconds = 0;
       state.navResumeM = 0;
       state.recInterval = setInterval(App.tickRec, 1000);
     }
@@ -3534,7 +3802,7 @@ const App = {
     if (state.mapMode === 'recording') App.stopRecording();
 
     clearPausedSession(t.task_id);
-    t.display_state = 'completed_local';
+      t.display_state = 'completed_local';
     t.review_status = 'awaiting';
     state.todayLoggedTasks = Number(state.todayLoggedTasks || 0) + 1;
     const durationSec = state.recSeconds || 0;
@@ -3589,14 +3857,14 @@ const App = {
     state.transitPts = null;
     state.enrouteArrived = false;
     App.renderPushedTaskCard(null);
-    state.mapMode = 'idle';
+      state.mapMode = 'idle';
     state.selectedTaskId = null;
     state.navFollow = false;
     state.mapBearingMode = 'north';
     state.userPos = null;
     updateUserMarker();
-    App.renderMapTasks();
-    App.renderTaskSheet();
+      App.renderMapTasks();
+      App.renderTaskSheet();
     App.updateMapChrome();
     updateBackgroundRecordingBar();
     toast('All tasks completed');
@@ -3741,7 +4009,7 @@ const App = {
     if (!best || best.dataset.taskId === state.selectedTaskId) return;
     state.selectedTaskId = best.dataset.taskId;
     cards.forEach((card) => card.classList.toggle('is-active', card === best));
-    App.renderMapTasks();
+          App.renderMapTasks();
     App.updateMapChrome();
   },
 
@@ -4589,7 +4857,7 @@ const App = {
           <div class="tasks-metric-head">
             <span class="tasks-metric-icon tasks-metric-icon--km">${TASKS_METRIC_KM_ICON}</span>
             <span class="tasks-metric-label">Today's KM</span>
-          </div>
+      </div>
           <div class="tasks-metric-num">${metrics.kmDisplay}</div>
           <div class="tasks-metric-foot">
             <p class="tasks-metric-goal">${metrics.kmProgress}/${metrics.targets.km}km</p>
@@ -4614,6 +4882,8 @@ const App = {
       </div>`;
 
     document.getElementById('task-date-filter-label').textContent = state.taskDateLabel;
+    const statusLabelEl = document.getElementById('task-status-filter-label');
+    if (statusLabelEl) statusLabelEl.textContent = state.taskAuditLabel;
 
     const filtered = filterRecordsForTasksPage();
     const groups = groupRecordsByDay(filtered);
@@ -4697,10 +4967,14 @@ const App = {
       </article>`;
     }
 
-    return `<article class="task-submit-card" onclick="App.openTaskOverview('${r.task_id}')">
+    const openHandler = isRecordAuditSettled(r)
+      ? `App.openAuditDetail('${r.task_id}')`
+      : `App.openTaskOverview('${r.task_id}')`;
+
+    return `<article class="task-submit-card task-submit-card--audited" onclick="${openHandler}">
       ${closeBtn}
       <div class="task-submit-thumb task-media-thumb--${r.thumb || 'street'}">
-        <span class="task-submit-status task-submit-status--uploaded">Uploaded</span>
+        ${renderTaskThumbAuditBadge(r)}
       </div>
       <div class="task-submit-body">
         <h4 class="task-submit-title">${title}</h4>
@@ -5068,7 +5342,7 @@ const App = {
         item.upload_status = 'uploaded';
         item.upload_progress = 100;
         item.upload_retry_count = 0;
-        item.audit_stage = item.audit_stage === 'submitted' ? 'reviewing' : item.audit_stage;
+        enterUploadedAuditFlow(item);
         state.uploadDoneCount += 1;
         state.uploadQueueIndex += 1;
         if (state.screen === 'tasks') App.renderTaskList();
@@ -5167,52 +5441,30 @@ const App = {
     App.go('task-detail');
   },
 
+  openAuditDetail(taskId) {
+    const r = state.records.find((x) => x.task_id === taskId);
+    if (!r || !isRecordAuditSettled(r)) return;
+    state.selectedRecordId = taskId;
+    App.go('task-detail');
+  },
+
   renderTaskDetail() {
     const el = document.getElementById('task-detail-body');
     const r = state.records.find((x) => x.task_id === state.selectedRecordId);
-    if (!r) {
-      el.innerHTML = '<div class="task-empty">Task not found.</div>';
+    if (!el || !r) {
+      if (el) el.innerHTML = '<div class="task-empty">Task not found.</div>';
       return;
     }
 
-    const steps = getAuditSteps(r);
-    const tags = (r.tags || [])
-      .map((tag) => `<span class="task-detail-tag">${tag}</span>`)
-      .join('');
+    const headerTitle = document.querySelector('#screen-task-detail .tasks-header h2');
+    if (isRecordAuditSettled(r)) {
+      if (headerTitle) headerTitle.textContent = 'Ticket Details';
+      el.innerHTML = renderAuditDetailHtml(r);
+      return;
+    }
 
-    const stepper = steps
-      .map((step, index) => {
-        const block =
-          `<div class="audit-step audit-step--${step.state}">` +
-          `<div class="audit-step-dot">${step.state === 'done' ? '✓' : step.state === 'current' ? '●' : ''}</div>` +
-          `<span>${step.label}</span></div>`;
-        if (index < steps.length - 1) return block + '<div class="audit-step-line"></div>';
-        return block;
-      })
-      .join('');
-
-    el.innerHTML = `
-      <section class="audit-progress">
-        <div class="audit-progress-label">AUDIT PROGRESS</div>
-        <div class="audit-steps">${stepper}</div>
-      </section>
-      <section class="ticket-row">
-        <div class="ticket-id">
-          <strong>${r.ticket_id || r.task_id}</strong>
-          <button type="button" class="ticket-copy" onclick="App.copyTicketId('${r.ticket_id || r.task_id}')" aria-label="Copy ID">⎘</button>
-        </div>
-        <button type="button" class="ticket-bell" aria-label="Notifications">🔔</button>
-      </section>
-      <section class="task-detail-info">
-        <h3 class="task-detail-title">${r.mapping_title || `${r.title} Mapping`}</h3>
-        <div class="task-detail-tags">${tags}</div>
-        <p class="task-detail-address">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7Z" fill="#1a66ff"/><circle cx="12" cy="9" r="2.5" fill="#fff"/></svg>
-          ${r.address || r.sector}
-        </p>
-      </section>
-      <div class="task-detail-preview task-media-thumb--${r.thumb || 'street'}"></div>
-    `;
+    if (headerTitle) headerTitle.textContent = 'Task Details';
+    el.innerHTML = '<div class="task-empty">No audit details for this task yet.</div>';
   },
 
   copyTicketId(id) {
@@ -5259,6 +5511,45 @@ const App = {
     renderTaskDateCalendar();
     App.renderTaskList();
     App.closeModal('modal-task-date');
+  },
+
+  openTaskStatusFilter() {
+    App.syncTaskStatusPresets();
+    document.getElementById('modal-task-status').classList.add('show');
+  },
+
+  openTaskAuditFilter() {
+    App.openTaskStatusFilter();
+  },
+
+  syncTaskStatusPresets() {
+    document.querySelectorAll('.status-preset-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.preset === state.taskAuditPreset);
+    });
+  },
+
+  syncTaskAuditPresets() {
+    App.syncTaskStatusPresets();
+  },
+
+  applyTaskStatusPreset(preset) {
+    const labels = {
+      all: 'Status',
+      uploading: 'Uploading',
+      uploaded: 'Uploaded',
+      reviewing: 'Reviewing',
+      approved: 'Approved',
+      rejected: 'Rejected',
+    };
+    state.taskAuditPreset = preset;
+    state.taskAuditLabel = labels[preset] || 'Status';
+    App.syncTaskStatusPresets();
+    App.renderTaskList();
+    App.closeModal('modal-task-status');
+  },
+
+  applyTaskAuditPreset(preset) {
+    App.applyTaskStatusPreset(preset);
   },
 
   onTaskCardClick(taskId) {
@@ -5350,6 +5641,7 @@ function bootApp() {
     } else {
       App.go('tasks');
     }
+    scheduleAllAuditDemos();
     return;
   }
   if (bootParams.get('demo') === 'recording') {
@@ -5383,6 +5675,7 @@ function bootApp() {
     return;
   }
   App.startSplash();
+  scheduleAllAuditDemos();
 }
 
 try {
