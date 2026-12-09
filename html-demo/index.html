@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="icon" href="assets/favicon.png" />
-    <link rel="stylesheet" href="styles.css?v=20261118f" />
+    <link rel="stylesheet" href="styles.css?v=20261130f" />
   </head>
   <body>
     <div class="phone" id="app">
@@ -208,17 +208,38 @@
                   </div>
                 </div>
               </div>
-              <section class="hotspot-card" aria-labelledby="hotspot-title">
+              <section class="capture-mode-card" aria-labelledby="capture-mode-title">
+                <h3 class="capture-mode-title" id="capture-mode-title">Connection mode</h3>
+                <label class="capture-mode-option">
+                  <input type="radio" name="capture-mode" value="hotspot" onchange="App.selectCaptureMode('hotspot')" />
+                  <span class="capture-mode-copy"><strong>Hotspot mode</strong><span>GoPro joins phone Hotspot</span></span>
+                </label>
+                <label class="capture-mode-option">
+                  <input type="radio" name="capture-mode" value="webcam" onchange="App.selectCaptureMode('webcam')" />
+                  <span class="capture-mode-copy"><strong>Webcam mode</strong><span>Phone joins GoPro Wifi</span></span>
+                </label>
+              </section>
+              <section class="hotspot-card is-hidden" id="hotspot-card" aria-labelledby="hotspot-title">
                 <h3 class="hotspot-title" id="hotspot-title">Hotspot Connection</h3>
-                <label class="hotspot-field">Hotspot SSID
-                  <input id="hotspot-ssid" type="text" autocomplete="off" oninput="App.syncHotspotSave()" />
-                </label>
-                <label class="hotspot-field">Hotspot Password
-                  <input id="hotspot-pass" type="text" autocomplete="off" oninput="App.syncHotspotSave()" />
-                </label>
-                <div class="hotspot-actions">
-                  <button type="button" class="hotspot-open" onclick="App.openHotspotSettings()">Open Settings</button>
-                  <button type="button" class="hotspot-save" id="hotspot-save" onclick="App.saveHotspot()">Save</button>
+                <div class="hotspot-form" id="hotspot-form">
+                  <label class="hotspot-field">
+                    <span>Hotspot SSID</span>
+                    <input id="hotspot-ssid" type="text" autocomplete="off" oninput="App.syncHotspotSave()" />
+                  </label>
+                  <label class="hotspot-field hotspot-field--pass">
+                    <span>Hotspot Password</span>
+                    <input id="hotspot-pass" type="password" autocomplete="off" oninput="App.syncHotspotSave()" />
+                    <button type="button" class="hotspot-eye" onclick="App.toggleHotspotPass()" aria-label="Show password">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                        <path d="M2.5 12S6.2 6.5 12 6.5 21.5 12 21.5 12 17.8 17.5 12 17.5 2.5 12 2.5 12Z" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="2.4"/>
+                      </svg>
+                    </button>
+                  </label>
+                  <div class="hotspot-actions">
+                    <button type="button" class="hotspot-open" onclick="App.openHotspotSettings()">Open Settings</button>
+                    <button type="button" class="hotspot-save" id="hotspot-save" onclick="App.saveHotspot()">Save</button>
+                  </div>
                 </div>
               </section>
             </div>
@@ -999,7 +1020,7 @@
     ></script>
     <script src="vendor/leaflet-rotate.js?v=20261009a"></script>
     <script src="nav.js?v=20261118g"></script>
-    <script src="app.js?v=20261125a"></script>
+    <script src="app.js?v=20261130e"></script>
     <script>
       (function () {
         var FALLBACK_MS = 2500;

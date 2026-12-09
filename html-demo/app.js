@@ -480,6 +480,7 @@ const state = {
   hotspotReturned: false,
   hotspotPassVisible: false,
   hotspotDraft: { ssid: '', password: '' },
+  captureMode: '',
   onboardingComplete: false,
   uploadDeviceConnected: false,
   uploadBatchRunning: false,
@@ -1808,6 +1809,26 @@ function updateBottomNav() {
   });
 }
 
+const CAPTURE_MODES = {
+  hotspot: {
+    hotspot: true,
+    settings: 'Opening Personal Hotspot',
+  },
+  webcam: {
+    hotspot: false,
+  },
+};
+
+function readCaptureMode() {
+  try {
+    const mode = localStorage.getItem('rover-capture-mode') || '';
+    if (mode === 'livestream') return 'hotspot';
+    return CAPTURE_MODES[mode] ? mode : '';
+  } catch (err) {
+    return '';
+  }
+}
+
 function readSavedHotspot() {
   try {
     const data = JSON.parse(localStorage.getItem('rover-hotspot') || 'null');
@@ -2368,7 +2389,40 @@ const App = {
       if (ssid) ssid.value = saved.ssid;
       if (pass) pass.value = saved.password;
     }
+    state.captureMode = readCaptureMode();
+    App.syncCaptureMode();
     App.syncHotspotSave();
+    if (pass) pass.type = 'password';
+    document.querySelector('.hotspot-eye')?.classList.remove('is-open');
+    state.hotspotPassVisible = false;
+  },
+
+  selectCaptureMode(mode) {
+    if (!CAPTURE_MODES[mode]) return;
+    state.captureMode = mode;
+    try {
+      localStorage.setItem('rover-capture-mode', mode);
+    } catch (err) {}
+    App.syncCaptureMode();
+  },
+
+  syncCaptureMode() {
+    const mode = CAPTURE_MODES[state.captureMode] ? state.captureMode : '';
+    state.captureMode = mode;
+    document.querySelectorAll('input[name="capture-mode"]').forEach((input) => {
+      input.checked = input.value === mode;
+    });
+    const card = document.getElementById('hotspot-card');
+    card?.classList.toggle('is-hidden', !CAPTURE_MODES[mode]?.hotspot);
+  },
+
+  toggleHotspotPass() {
+    const input = document.getElementById('hotspot-pass');
+    if (!input) return;
+    state.hotspotPassVisible = !state.hotspotPassVisible;
+    input.type = state.hotspotPassVisible ? 'text' : 'password';
+    document.querySelector('.hotspot-eye')?.classList.toggle('is-open', state.hotspotPassVisible);
+    document.querySelector('.hotspot-eye')?.setAttribute('aria-label', state.hotspotPassVisible ? 'Hide password' : 'Show password');
   },
 
   syncHotspotSave() {
@@ -2384,7 +2438,9 @@ const App = {
   },
 
   openHotspotSettings() {
-    toast('Opening Personal Hotspot');
+    const mode = CAPTURE_MODES[state.captureMode] ? state.captureMode : readCaptureMode();
+    if (!CAPTURE_MODES[mode]?.hotspot) return;
+    toast(CAPTURE_MODES[mode].settings);
   },
 
   saveHotspot() {

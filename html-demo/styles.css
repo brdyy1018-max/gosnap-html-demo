@@ -402,88 +402,197 @@ body {
   background: #f8fafc;
 }
 
-.hotspot-card {
+.capture-mode-card {
   background: #fff;
   border: 1px solid #eef2f7;
   border-radius: 18px;
-  padding: 16px 16px 14px;
+  padding: 16px 16px 6px;
   margin-bottom: 22px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
-.hotspot-title {
-  margin: 0 0 12px;
-  font-size: 18px;
+.capture-mode-title {
+  margin: 0 0 4px;
+  font-size: 16px;
   font-weight: 750;
   color: #0f172a;
 }
 
-.hotspot-actions {
+.capture-mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 2px;
+  cursor: pointer;
+}
+
+.capture-mode-option + .capture-mode-option {
+  border-top: 1px solid #f1f5f9;
+}
+
+.capture-mode-option input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex-shrink: 0;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.capture-mode-option input:checked {
+  border-color: #1a66ff;
+  background: #1a66ff;
+  box-shadow: inset 0 0 0 4px #fff;
+}
+
+.capture-mode-copy {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.capture-mode-copy strong {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+}
+
+.capture-mode-copy span {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.hotspot-card {
+  background: #f3f5f8;
+  border: none;
+  border-radius: 22px;
+  padding: 18px 16px 16px;
+  margin-bottom: 22px;
+  box-shadow: none;
+}
+
+.hotspot-card.is-hidden {
+  display: none;
+}
+
+.hotspot-title {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: #1c2430;
+}
+
+.hotspot-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hotspot-field {
+  position: relative;
+  display: block;
+  margin: 0;
+}
+
+.hotspot-field span {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  z-index: 1;
+  transform: translateY(-50%);
+  padding: 0 6px;
+  background: #f3f5f8;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1;
+  color: #8b95a5;
+}
+
+.hotspot-field input {
+  width: 100%;
+  height: 56px;
+  border: 1.5px solid #d5dbe3;
+  border-radius: 14px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 56px;
+  color: #1c2430;
+  background: #fff;
+}
+
+.hotspot-field--pass input {
+  padding-right: 48px;
+}
+
+.hotspot-field input:focus {
+  outline: none;
+  border-color: #1a66ff;
+}
+
+.hotspot-eye {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #9aa3b2;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.hotspot-eye.is-open {
+  color: #1a66ff;
+}
+
+.hotspot-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 2px;
 }
 
 .hotspot-open,
 .hotspot-save {
-  width: 100%;
-  height: 48px;
-  border-radius: 24px;
+  flex: 1;
+  height: 56px;
+  border: none;
+  border-radius: 16px;
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 750;
   cursor: pointer;
 }
 
 .hotspot-open {
-  border: 1.5px solid #d4d4d8;
-  background: #fff;
-  color: #3f3f46;
-}
-
-.hotspot-title + .hotspot-field {
-  margin-top: 0;
-}
-
-.hotspot-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
-  font-size: 13px;
-  font-weight: 650;
-  color: #64748b;
-}
-
-.hotspot-field input {
-  height: 46px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 0 12px;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 550;
-  color: #111827;
-  background: #fff;
-  width: 100%;
-}
-
-.hotspot-field input:focus {
-  outline: none;
-  border-color: #7c5cbf;
+  background: #e6e8ee;
+  color: #1c2430;
 }
 
 .hotspot-save {
-  border: none;
-  background: #7c5cbf;
+  background: #1a66ff;
   color: #fff;
 }
 
 .hotspot-save.is-saved,
 .hotspot-save:disabled {
-  background: #efeaf8;
-  color: #7c5cbf;
+  background: #1a66ff;
+  color: #fff;
   cursor: default;
 }
 
