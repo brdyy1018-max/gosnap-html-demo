@@ -1636,6 +1636,8 @@ function getRecordStatusTone(status) {
 }
 
 const AUDIT_DEMO_MS = 5000;
+const AUDIT_PASS_RATIO = 0.8;
+const AUDIT_PASS_PCT = 80;
 
 const AUDIT_STATUS_LABELS = {
   reviewing: 'Reviewing',
@@ -1684,7 +1686,7 @@ function enterUploadedAuditFlow(record) {
 function resolveAuditDemoOutcome(record) {
   ensureRecordMileage(record);
   const ratio = record.mileage_settled_km / record.mileage_planned_km;
-  return ratio >= 0.72 ? 'approved' : 'rejected';
+  return ratio >= AUDIT_PASS_RATIO ? 'approved' : 'rejected';
 }
 
 function startAuditDemoForRecord(record) {
@@ -1763,21 +1765,25 @@ function renderTaskMileageAuditBlock(r, layout = 'card') {
   const capturedPct = Math.min(100, Math.round((captured / planned) * 100));
   const settledPct = Math.min(100, Math.round((settled / planned) * 100));
   const completePct = Math.min(100, Math.round((settled / planned) * 100));
+  const meetsPass = completePct >= AUDIT_PASS_PCT;
   const fmt = (n) => (Number(n) % 1 === 0 ? String(n) : Number(n).toFixed(1));
   const mileageClass = layout === 'detail' ? 'task-audit-mileage task-audit-mileage--detail' : 'task-audit-mileage';
   const stopClick = layout === 'card' ? ' onclick="event.stopPropagation()"' : '';
+  const pctClass = meetsPass ? 'task-audit-mileage-top-pct is-pass' : 'task-audit-mileage-top-pct is-fail';
   return (
     `<div class="${mileageClass}"${stopClick}>` +
     `<div class="task-audit-mileage-top">` +
     `<span class="task-audit-mileage-top-label">Mileage</span>` +
-    `<span class="task-audit-mileage-top-pct">${completePct}%</span>` +
+    `<span class="${pctClass}">${completePct}%</span>` +
     `</div>` +
-    `<div class="task-audit-mileage-track" role="img" aria-label="Settlement ${completePct} percent. Task ${fmt(planned)} km, collected ${fmt(captured)} km, settled ${fmt(settled)} km">` +
+    `<div class="task-audit-mileage-track" role="img" aria-label="Settlement ${completePct} percent, pass threshold ${AUDIT_PASS_PCT} percent. Task ${fmt(planned)} km, collected ${fmt(captured)} km, settled ${fmt(settled)} km">` +
     `<span class="task-audit-mileage-layer task-audit-mileage-layer--planned"></span>` +
     `<span class="task-audit-mileage-layer task-audit-mileage-layer--captured" style="width:${capturedPct}%"></span>` +
     `<span class="task-audit-mileage-layer task-audit-mileage-layer--settled" style="width:${settledPct}%"></span>` +
+    `<span class="task-audit-mileage-passline" style="left:${AUDIT_PASS_PCT}%"></span>` +
     `</div>` +
     `<p class="task-audit-mileage-ratio">${fmt(settled)} of ${fmt(planned)} km task mileage</p>` +
+    `<div class="task-audit-mileage-pass-legend"><span class="task-audit-pass-mark"></span>Pass threshold ${AUDIT_PASS_PCT}% <span class="task-audit-pass-sub">(settled ÷ task)</span></div>` +
     `<div class="task-audit-mileage-cols" aria-hidden="true">` +
     `<div class="task-audit-mileage-col"><span class="task-audit-swatch task-audit-swatch--planned"></span><span class="task-audit-col-label">Task</span><span class="task-audit-col-val">${fmt(planned)}</span></div>` +
     `<div class="task-audit-mileage-col"><span class="task-audit-swatch task-audit-swatch--captured"></span><span class="task-audit-col-label">Collected</span><span class="task-audit-col-val">${fmt(captured)}</span></div>` +
@@ -2041,7 +2047,11 @@ function getAuditSteps(record) {
       label: 'Reviewing',
       state: audit === 'reviewing' ? 'current' : audit ? 'done' : 'todo',
     },
-    { id: 'completed', label: 'Completed', state: 'todo' },
+    {
+      id: 'completed',
+      label: 'Completed',
+      state: audit === 'approved' || audit === 'rejected' ? 'done' : 'todo',
+    },
   ];
 }
 
@@ -4965,11 +4975,17 @@ const App = {
       </article>`;
     }
 
-    const openHandler = isRecordAuditSettled(r)
-      ? `App.openAuditDetail('${r.task_id}')`
-      : `App.openTaskOverview('${r.task_id}')`;
+    let cardClass = 'task-submit-card task-submit-card--audited';
+    let clickAttr = '';
+    if (isRecordAuditSettled(r)) {
+      clickAttr = ` onclick="App.openAuditDetail('${r.task_id}')"`;
+    } else if (getRecordAuditStatus(r) === 'reviewing') {
+      cardClass += ' task-submit-card--inactive';
+    } else {
+      clickAttr = ` onclick="App.openTaskOverview('${r.task_id}')"`;
+    }
 
-    return `<article class="task-submit-card task-submit-card--audited" onclick="${openHandler}">
+    return `<article class="${cardClass}"${clickAttr}>
       ${closeBtn}
       <div class="task-submit-thumb task-media-thumb--${r.thumb || 'street'}">
         ${renderTaskThumbAuditBadge(r)}
