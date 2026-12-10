@@ -1729,13 +1729,6 @@ function isRecordAuditSettled(r) {
   return audit === 'approved' || audit === 'rejected';
 }
 
-function getAuditVerdictMessage(r) {
-  const audit = getRecordAuditStatus(r);
-  if (audit === 'approved') return 'Route capture and mileage meet audit requirements.';
-  if (audit === 'rejected') return 'Captured mileage did not meet settlement requirements.';
-  return 'Your submission is under review.';
-}
-
 function formatAuditStepTime(iso) {
   if (!iso) return '';
   return new Date(iso).toLocaleString('en-US', {
@@ -1838,7 +1831,7 @@ function renderAuditDetailHtml(r) {
     `</button></div></section>` +
     `<section class="audit-detail-card audit-detail-card--verdict">` +
     `<span class="audit-verdict-badge audit-verdict-badge--${verdictTone}">${verdictLabel}</span>` +
-    `<p class="audit-verdict-message">${getAuditVerdictMessage(r)}</p></section>` +
+    `</section>` +
     `<section class="audit-detail-card audit-detail-card--task">` +
     `<span class="audit-detail-kicker">TASK INFO</span>` +
     `<h3 class="audit-detail-task-title">${title}</h3>` +
